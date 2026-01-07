@@ -21,7 +21,7 @@ export class GameOverScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.audioManager = new AudioManager(this);
+    this.audioManager = new AudioManager();
     this.audioManager.init();
 
     const centerX = GAME_CONFIG.WIDTH / 2;

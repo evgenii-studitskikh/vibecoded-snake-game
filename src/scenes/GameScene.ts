@@ -46,10 +46,9 @@ export class GameScene extends Phaser.Scene {
     // Draw grid
     this.drawGrid();
 
-    // Create snake
-    const startX = Math.floor(GAME_CONFIG.GRID_SIZE / 4);
-    const startY = Math.floor(GAME_CONFIG.GRID_SIZE / 2);
-    this.snake = new Snake(this, startX, startY, this.customization);
+    // Create snake with position based on player index in multiplayer
+    const startPos = this.getStartPosition();
+    this.snake = new Snake(this, startPos.x, startPos.y, this.customization);
 
     // Create food
     this.food = new Food(this, this.snake.getSegments());
@@ -68,7 +67,7 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard!.on('keydown-P', () => this.togglePause());
 
     // Set up audio
-    this.audioManager = new AudioManager(this);
+    this.audioManager = new AudioManager();
     this.audioManager.init();
 
     // Create UI
@@ -99,6 +98,33 @@ export class GameScene extends Phaser.Scene {
     } catch {
       this.customization = { color: SNAKE_COLORS[0], texture: 'solid' };
     }
+  }
+
+  private getStartPosition(): Position {
+    // In single player, start at default position
+    if (!this.isMultiplayer || !this.multiplayerManager) {
+      return {
+        x: Math.floor(GAME_CONFIG.GRID_SIZE / 4),
+        y: Math.floor(GAME_CONFIG.GRID_SIZE / 2),
+      };
+    }
+
+    // In multiplayer, each player gets a different starting position
+    const playerIndex = this.multiplayerManager.getPlayerIndex(
+      this.multiplayerManager.getPeerId()
+    );
+
+    // Define spawn positions for up to 6 players (spread around the grid)
+    const spawnPositions = [
+      { x: 4, y: 4 },                                           // Top-left
+      { x: GAME_CONFIG.GRID_SIZE - 5, y: GAME_CONFIG.GRID_SIZE - 5 }, // Bottom-right
+      { x: GAME_CONFIG.GRID_SIZE - 5, y: 4 },                   // Top-right
+      { x: 4, y: GAME_CONFIG.GRID_SIZE - 5 },                   // Bottom-left
+      { x: Math.floor(GAME_CONFIG.GRID_SIZE / 2), y: 4 },       // Top-center
+      { x: Math.floor(GAME_CONFIG.GRID_SIZE / 2), y: GAME_CONFIG.GRID_SIZE - 5 }, // Bottom-center
+    ];
+
+    return spawnPositions[playerIndex % spawnPositions.length];
   }
 
   private drawGrid(): void {

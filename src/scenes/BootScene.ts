@@ -42,8 +42,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    // Generate procedural sounds
-    AudioManager.generateSounds(this);
+    // Generate procedural sounds (uses Web Audio API directly, not Phaser)
+    AudioManager.generateSounds();
 
     // Create textures for the game
     this.createGameTextures();

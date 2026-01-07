@@ -18,7 +18,7 @@ export class CustomizeScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.audioManager = new AudioManager(this);
+    this.audioManager = new AudioManager();
     this.audioManager.init();
 
     // Load saved customization

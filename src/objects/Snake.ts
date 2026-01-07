@@ -53,15 +53,16 @@ export class Snake {
         break;
     }
 
-    // Check wall collision
-    if (
-      newHead.x < 0 ||
-      newHead.x >= GAME_CONFIG.GRID_SIZE ||
-      newHead.y < 0 ||
-      newHead.y >= GAME_CONFIG.GRID_SIZE
-    ) {
-      this.die();
-      return false;
+    // Wrap around screen (Pac-Man style)
+    if (newHead.x < 0) {
+      newHead.x = GAME_CONFIG.GRID_SIZE - 1;
+    } else if (newHead.x >= GAME_CONFIG.GRID_SIZE) {
+      newHead.x = 0;
+    }
+    if (newHead.y < 0) {
+      newHead.y = GAME_CONFIG.GRID_SIZE - 1;
+    } else if (newHead.y >= GAME_CONFIG.GRID_SIZE) {
+      newHead.y = 0;
     }
 
     // Check self collision

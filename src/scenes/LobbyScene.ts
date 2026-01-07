@@ -21,7 +21,7 @@ export class LobbyScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.audioManager = new AudioManager(this);
+    this.audioManager = new AudioManager();
     this.audioManager.init();
 
     const centerX = GAME_CONFIG.WIDTH / 2;
@@ -269,7 +269,8 @@ export class LobbyScene extends Phaser.Scene {
       this.startButton = this.createButton(centerX, GAME_CONFIG.HEIGHT - 120, 'Start Game', () => {
         if (this.multiplayerManager?.areAllPlayersReady()) {
           this.audioManager.playSound('menu_select');
-          this.startGame();
+          // This broadcasts start to all clients AND triggers onGameStartCallback
+          this.multiplayerManager.startGame();
         }
       });
       this.updateStartButton();
